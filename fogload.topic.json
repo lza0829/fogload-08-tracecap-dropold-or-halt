@@ -1,0 +1,13 @@
+{
+  "nn": "08",
+  "stem": "08-tracecap-dropold-or-halt",
+  "arms": [
+    "tracecap_drop_oldest",
+    "tracecap_halt_empty"
+  ],
+  "labels": {
+    "tracecap_drop_oldest": "丢最旧续抽",
+    "tracecap_halt_empty": "顶穿停抽"
+  },
+  "fixture": "tracecap"
+}
