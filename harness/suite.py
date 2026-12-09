@@ -15,7 +15,9 @@ from engine.policy_runtime import surface_ready, apply_to_bundle
 
 
 def run_suite(sample_ids: List[str] | None = None) -> dict:
-    ids = sample_ids or [s["id"] for s in SAMPLES]
+    # 批抽隔离：默认只对短样本做合取闸门，长样本（会顶穿）留给顶穿对拍，
+    # 不让它的容量失败态改写短样本的总评。
+    ids = sample_ids or [s["id"] for s in SAMPLES if not s.get("long")]
     rows = []
     all_ok = True
     details = []
@@ -23,8 +25,10 @@ def run_suite(sample_ids: List[str] | None = None) -> dict:
     for sid in ids:
         static = scan_sample(sid)
         dyn = apply_to_bundle(run_dynamic(sid))
-        rec = apply_to_bundle(recover(sid, dynamic=dyn))
-        keys = apply_to_bundle(compare_keypoints(sid, dynamic=dyn))
+        # 还原/关键点页内部已按同一份窗口状态裁决，不能再套一次，否则会把
+        # 「顶穿不可交付」重算成「有残文即可交付」而翻掉结论。
+        rec = recover(sid, dynamic=dyn)
+        keys = compare_keypoints(sid, dynamic=dyn)
         static_ok = bool(static.get("static_failed"))  # 失败才算这项过
         rec_ok = bool(rec.get("ok"))
         key_ok = bool(keys.get("ok"))

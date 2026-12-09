@@ -20,6 +20,7 @@ from engine.memslice import slices_for
 from engine.payload_recover import recover
 from engine.paths import ROOT, SRC_DIR
 from engine.static_scan import scan_sample
+from engine.tracecap_compare import compare_capping
 from harness.suite import run_suite
 from engine.dial_store import read_dial, write_dial, topic
 from engine.policy_runtime import surface_ready
@@ -46,7 +47,7 @@ def ui_only(payload: dict) -> dict:
     if payload.get("report"):
         out["report"] = payload["report"]
     # 仅放行少量布尔供角标，不放嵌套对象
-    for k in ("ok", "static_failed"):
+    for k in ("ok", "static_failed", "capacity_failure", "needs_policy"):
         if k in payload:
             out[k] = bool(payload[k])
     return out
@@ -136,6 +137,15 @@ def api_contrast(sample_id: str = Query("alpha")):
     except KeyError as exc:
         raise HTTPException(404, "样本不存在") from exc
     return ui_only(compare_paths(sample_id))
+
+
+@app.get("/api/tracecap")
+def api_tracecap(sample_id: str = Query("alpha")):
+    try:
+        get_sample(sample_id)
+    except KeyError as exc:
+        raise HTTPException(404, "样本不存在") from exc
+    return ui_only(compare_capping(sample_id))
 
 
 

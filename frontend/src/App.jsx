@@ -21,6 +21,7 @@ const NAV = [
   ["/keypoints", "关键点对读"],
   ["/memslice", "内存切片"],
   ["/suite", "抽取合取"],
+  ["/tracecap", "顶穿对拍"],
   ["/dial", "裁决选择"],
   ["/contrast", "失败对照"],
 ];
@@ -42,6 +43,16 @@ function Board({ title, data, err, busy, onRefresh, extra }) {
       {data?.static_failed === true && (
         <span className="badge ok" style={{ marginLeft: 8 }}>
           静态失败面成立
+        </span>
+      )}
+      {data?.capacity_failure === true && (
+        <span className="badge bad" style={{ marginLeft: 8 }}>
+          容量失败
+        </span>
+      )}
+      {data?.needs_policy === true && (
+        <span className="badge bad" style={{ marginLeft: 8 }}>
+          待裁决
         </span>
       )}
       <h2 style={{ fontFamily: "var(--font-display)", margin: "0.6rem 0 0.4rem" }}>{data?.title || title}</h2>
@@ -221,6 +232,7 @@ function Shell({ children }) {
             <select id="sid" value={sampleId} onChange={(e) => setSampleId(e.target.value)}>
               <option value="alpha">晨雾样本</option>
               <option value="beta">夜雾样本</option>
+              <option value="gamma">长雾样本</option>
             </select>
           </div>
         </div>
@@ -243,6 +255,7 @@ export default function App() {
           <Route path="/keypoints" element={<SamplePage endpoint="/api/keypoints" title="关键点对读" />} />
           <Route path="/memslice" element={<SamplePage endpoint="/api/memslice" title="内存切片" />} />
           <Route path="/suite" element={<SuitePage />} />
+          <Route path="/tracecap" element={<SamplePage endpoint="/api/tracecap" title="顶穿对拍" />} />
           <Route path="/dial" element={<DialPage />} />
           <Route path="/contrast" element={<SamplePage endpoint="/api/contrast" title="失败对照" />} />
         </Routes>

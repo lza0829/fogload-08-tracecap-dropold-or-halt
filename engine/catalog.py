@@ -25,6 +25,14 @@ SAMPLES: List[Dict[str, Any]] = [
         "blurb": "关键口令与标志串被拆成两段延迟合并，静态扫字符串会落空。",
         "obfuscation": "分段延迟合并",
     },
+    {
+        "id": "gamma",
+        "name": "长雾样本",
+        "binary": "sample_gamma",
+        "blurb": "正文拆成十二段逐段解码，动态迹阶段数会把环形缓冲顶满。",
+        "obfuscation": "多段异或 + 逐段转储",
+        "long": True,
+    },
 ]
 
 
